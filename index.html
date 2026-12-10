@@ -1,248 +1,320 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta property="og:url" content="https://caes.cromstudio.com.ve" />
-    <meta property="og:title" content="Caja Agricola Emprendedores de Sicoque - Sistema de Consulta" />
-    <meta property="og:description" content="Consulta Saldo, Compra Acciones, Calcula intereses, entre otros." />
-    <meta property="og:image" content="https://caes.cromstudio.com.ve/img/logo1.png" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CAES – Caja Rural Agricola Emprendedores de Skuke | Escuque, Sabaneta</title>
+<meta name="description" content="Caja Rural Agricola Emprendedores de Skuke (CAES), Sector Sabaneta, Municipio Escuque. Consulta tu saldo en línea, calcula tu crédito y conoce lo que hemos hecho por más de 300 familias.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://caes.cromstudio.com.ve/">
+<link rel="icon" href="/img/logo2.png">
+<meta name="theme-color" content="#0f2a1a">
 
-    <!-- Google tag (gtag.js) -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_VE">
+<meta property="og:site_name" content="CAES">
+<meta property="og:url" content="https://caes.cromstudio.com.ve/">
+<meta property="og:title" content="Caja Rural Agricola Emprendedores de Skuke (CAES)">
+<meta property="og:description" content="Ahorro y créditos para el campo de Escuque. Consulta tu saldo y calcula tu crédito en línea.">
+<meta property="og:image" content="https://caes.cromstudio.com.ve/img/caes-fondo.jpeg">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FinancialService",
+  "name": "Caja Rural Agricola Emprendedores de Skuke",
+  "alternateName": "CAES",
+  "url": "https://caes.cromstudio.com.ve/",
+  "logo": "https://caes.cromstudio.com.ve/img/logo-comprimido.png",
+  "image": "https://caes.cromstudio.com.ve/img/caes-fondo.jpeg",
+  "taxID": "J-50805718-0",
+  "address": { "@type": "PostalAddress", "addressLocality": "Sector Sabaneta, Escuque", "addressCountry": "VE" },
+  "areaServed": "Municipio Escuque",
+  "telephone": "+58-416-8578289"
+}
+</script>
+
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-HEMCJ07X1Z"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-
   gtag('config', 'G-HEMCJ07X1Z');
 </script>
-    
-    <title>CAJA AGRICOLA EMPRENDEDORES DE SICOQUE - SISTEMA DE CONSULTA ONLINE</title>
-    <style>
-body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    margin: 0;
-    padding: 0;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100vh;
-    background-color: #f9f9f9;
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bosque:#0f2a1a; --bosque2:#173b25; --hoja:#3fa15b; --lima:#c6f26b;
+  --trigo:#f2b84b; --crema:#f7f3e8; --tinta:#10200f;
+  --serif:'Fraunces',Georgia,serif; --sans:'Manrope','Segoe UI',system-ui,sans-serif;
 }
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--sans);color:var(--crema);background:var(--bosque);line-height:1.6;overflow-x:hidden}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1180px,92%);margin:auto}
 
-.flex-caes {
+/* grano sutil */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
-    display: flex;
-    align-items: center;
-    width: 100%;
+/* Cabecera flotante */
+header.top{position:fixed;top:14px;left:0;right:0;z-index:40}
+header.top .bar{width:min(1180px,92%);margin:auto;display:flex;align-items:center;justify-content:space-between;
+  padding:10px 14px 10px 18px;border-radius:999px;background:rgba(15,42,26,.55);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12)}
+header.top img{height:36px;width:auto;border-radius:6px}
+nav ul{display:flex;gap:6px;list-style:none;margin:0;padding:0;align-items:center}
+nav a{padding:8px 14px;border-radius:999px;font-weight:700;font-size:.9rem;opacity:.85;transition:.2s}
+nav a:hover{opacity:1;background:rgba(255,255,255,.1)}
+nav a.cta{background:var(--lima);color:var(--tinta);opacity:1}
+nav a.cta:hover{background:#d8ff82}
+
+/* Hero */
+.hero{position:relative;min-height:100svh;display:flex;align-items:center;isolation:isolate;
+  background:url('https://caes.cromstudio.com.ve/img/caes-fondo.jpeg') center/cover no-repeat}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(100deg,rgba(15,42,26,.96) 0%,rgba(15,42,26,.82) 45%,rgba(15,42,26,.35) 100%),
+             radial-gradient(60% 60% at 85% 20%,rgba(198,242,107,.25),transparent 70%)}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:90px;z-index:-1;
+  background:var(--bosque);clip-path:ellipse(70% 100% at 50% 100%)}
+.hero .wrap{padding:130px 0 120px}
+.tag{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;font-size:.8rem;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;border:1px solid rgba(198,242,107,.5);color:var(--lima)}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--lima);box-shadow:0 0 0 0 rgba(198,242,107,.7);animation:pulso 2s infinite}
+@keyframes pulso{70%{box-shadow:0 0 0 10px rgba(198,242,107,0)}100%{box-shadow:0 0 0 0 rgba(198,242,107,0)}}
+.hero h1{font-family:var(--serif);font-weight:700;font-size:clamp(2.4rem,7vw,5.2rem);line-height:1.02;margin:22px 0 20px;max-width:15ch;letter-spacing:-.02em}
+.hero h1 em{font-style:italic;color:var(--lima);font-weight:500}
+.hero p.sub{font-size:clamp(1rem,2vw,1.25rem);max-width:52ch;color:rgba(247,243,232,.85);margin:0 0 34px}
+.acciones{display:flex;flex-wrap:wrap;gap:14px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 26px;border-radius:999px;font-weight:800;transition:transform .25s,box-shadow .25s}
+.btn:hover{transform:translateY(-3px)}
+.btn.primario{background:var(--lima);color:var(--tinta);box-shadow:0 10px 30px rgba(198,242,107,.25)}
+.btn.primario:hover{box-shadow:0 14px 40px rgba(198,242,107,.4)}
+.btn.fantasma{border:1.5px solid rgba(247,243,232,.5)}
+.btn.fantasma:hover{background:rgba(247,243,232,.1)}
+.btn svg{width:18px;height:18px}
+.ubic{margin-top:40px;font-size:.9rem;color:rgba(247,243,232,.7)}
+
+/* Secciones */
+section{padding:90px 0;position:relative}
+.eyebrow{color:var(--lima);font-weight:800;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}
+h2{font-family:var(--serif);font-size:clamp(1.9rem,4.5vw,3.2rem);line-height:1.1;margin:10px 0 14px;letter-spacing:-.01em}
+.lead{max-width:56ch;color:rgba(247,243,232,.75);margin:0 0 44px;font-size:1.05rem}
+
+/* Servicios */
+.servicios{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px}
+.card{position:relative;padding:34px;border-radius:28px;overflow:hidden;min-height:260px;display:flex;flex-direction:column;justify-content:flex-end;
+  background:linear-gradient(160deg,var(--bosque2),#0c2013);border:1px solid rgba(255,255,255,.1);transition:transform .3s,border-color .3s}
+.card:hover{transform:translateY(-6px);border-color:var(--lima)}
+.card::before{content:"";position:absolute;top:-60px;right:-60px;width:200px;height:200px;border-radius:50%;
+  background:radial-gradient(circle,rgba(198,242,107,.3),transparent 70%)}
+.card.alt::before{background:radial-gradient(circle,rgba(242,184,75,.35),transparent 70%)}
+.card .n{font-family:var(--serif);font-size:4rem;line-height:1;color:rgba(247,243,232,.12);position:absolute;top:18px;left:28px}
+.card h3{font-family:var(--serif);font-size:1.7rem;margin:0 0 8px}
+.card p{margin:0 0 18px;color:rgba(247,243,232,.75)}
+.card .go{font-weight:800;color:var(--lima)}
+.card.alt .go{color:var(--trigo)}
+.card .go span{display:inline-block;transition:transform .25s}
+.card:hover .go span{transform:translateX(6px)}
+
+/* Cifras */
+.cifras{background:var(--crema);color:var(--tinta);border-radius:48px 48px 0 0;margin-top:-1px}
+.cifras .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:30px}
+.cifra{padding:10px 0;border-top:3px solid var(--tinta)}
+.cifra strong{display:block;font-family:var(--serif);font-size:clamp(2.8rem,6vw,4.6rem);line-height:1;color:var(--bosque2)}
+.cifra span{font-weight:700}
+.cifras .eyebrow{color:#2d7a43}
+.cifras h2{color:var(--tinta)}
+
+/* Galería bento */
+.galeria{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:190px;gap:16px}
+.galeria figure{position:relative;margin:0;border-radius:24px;overflow:hidden;background:var(--bosque2)}
+.galeria figure:nth-child(1){grid-column:span 2;grid-row:span 2}
+.galeria figure:nth-child(4){grid-column:span 2}
+.galeria img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.galeria figure:hover img{transform:scale(1.07)}
+.galeria figcaption{position:absolute;left:0;right:0;bottom:0;padding:40px 18px 14px;font-weight:700;font-size:.92rem;
+  background:linear-gradient(transparent,rgba(8,24,14,.9))}
+
+/* Contacto */
+.contacto .caja{display:grid;grid-template-columns:1.2fr 1fr;gap:30px;align-items:center;padding:clamp(28px,5vw,60px);border-radius:36px;
+  background:radial-gradient(80% 120% at 100% 0%,rgba(198,242,107,.22),transparent 60%),var(--bosque2);border:1px solid rgba(255,255,255,.1)}
+.contacto ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.contacto li{padding:14px 18px;border-radius:16px;background:rgba(255,255,255,.06)}
+.contacto li small{display:block;color:var(--lima);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:.7rem}
+.btn.wa{background:#25d366;color:#06240f;margin-top:18px}
+
+footer{padding:34px 0;text-align:center;font-size:.88rem;color:rgba(247,243,232,.6);border-top:1px solid rgba(255,255,255,.08)}
+footer a{text-decoration:underline}
+
+/* Aparición al hacer scroll */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .8s,transform .8s}
+.rv.on{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.tag i{animation:none}html{scroll-behavior:auto}}
+
+/* Responsive */
+@media (max-width:900px){
+  .galeria{grid-template-columns:repeat(2,1fr);grid-auto-rows:170px}
+  .galeria figure:nth-child(1){grid-column:span 2;grid-row:span 2}
+  .contacto .caja{grid-template-columns:1fr}
 }
-.img-izq {
-    width: 60%;
+@media (max-width:640px){
+  nav li:not(:last-child){display:none}
+  header.top{top:8px}
+  .hero .wrap{padding:110px 0 100px}
+  .btn{width:100%;justify-content:center}
+  section{padding:64px 0}
+  .cifras{border-radius:32px 32px 0 0}
+  .galeria{grid-auto-rows:140px;gap:10px}
 }
-
-
-.img-izq img {
-    height: 100vh;
-    object-fit: cover;
-    width: 100%;
-}
-.container {
-    text-align: center;
-    width: 40%;
-}
-.container-two {
-    width: 90%;
-    margin: auto;
-
-
-}
-
-.logo {
-    max-width: 250px;
-    height: auto;
-    width: 100%;    
-    padding-bottom: 30px;
-
-}
-
-.options {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    max-width: 300px;
-    margin: 0 auto;
-    max-width: 100%;
-    flex-direction: row;
-    margin: auto;
-    align-items: center;
-    justify-content: center;
-}
-
-.btn {
-    padding: 15px;
-    border: none;
-    border-radius: 8px;
-    font-size: 1.2rem;
-    cursor: pointer;
-    text-decoration: none;
-    transition: background-color 0.3s ease;
-    display: block;
-    width: fit-content;
-}
-
-.btn:hover {
-    filter: brightness(0.9);
-}
-
-.consultar {
-    background-color: #3498db;
-    color: white;
-}
-
-.calcular {
-    background-color: #2ecc71;
-    color: white;
-}
-
-.registrarse {
-    background-color: #e74c3c;
-    color: white;
-}
-
-
-/* */
-
-.button svg {
-    max-width: 30px;
-    width: 100%;
-    max-height: 30px;
-
-}
-
-.button {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 5px 10px;
-  gap: 5px;
-  background-color: #007ACC;
-  outline: 3px #007ACC solid;
-  outline-offset: -3px;
-  border-radius: 5px;
-  border: none;
-  cursor: pointer;
-  transition: 400ms;
-  width: 160px;
-}
-
-.button .text {
-  color: white;
-  font-weight: 700;
-  font-size: 12px;
-  transition: 400ms;
-}
-
-.button svg path {
-  transition: 400ms;
-}
-
-.button:hover {
-  background-color: transparent;
-}
-
-.button:hover .text {
-  color: #ffffff;
-}
-
-.button:hover svg path {
-  fill: #ffffff;
-}
-.button.csls{
-    background-color: #357f26;
-    outline: 3px #357f26 solid;
-}
-.button.calccred{
-    background-color: #e49c2c;
-    outline: 3px #e49c2c solid;
-}
-.button.regdig{
-    background-color: #327ef9;
-    outline: 3px #327ef9 solid;
-}
-
-a{
-    text-decoration: none;
-
-}
-/* */
-
-@media screen and (min-width: 480px) and (max-width: 1240px) {
-    .options {
-        flex-direction: column;
-
-    }
-    
-
-}
-@media (max-width: 480px) {
-    .btn {
-        padding: 12px;
-        font-size: 1rem;
-    }
-    .img-izq {
-        display: none;
-    }
-    .container {
-        width: 100%;
-    }
-    .options {
-        flex-direction: column;
-
-    }
-}
-        </style>
+</style>
 </head>
-
 <body>
-    <div class="flex-caes">   
-        <div class="container">
-            <div class="container-two">
 
-                <img class="logo" src="https://caes.cromstudio.com.ve/img/logo-comprimido.png" alt="Logo CAES">
-                <div class="options">
-    
-                    <a href="/consulta/">  
-                    <button class="button csls">
-                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M11.25 7.84748C10.3141 8.10339 9.75 8.82154 9.75 9.5C9.75 10.1785 10.3141 10.8966 11.25 11.1525V7.84748Z" fill="#ffffff"></path> <path d="M12.75 12.8475V16.1525C13.6859 15.8966 14.25 15.1785 14.25 14.5C14.25 13.8215 13.6859 13.1034 12.75 12.8475Z" fill="#ffffff"></path> <path fill-rule="evenodd" clip-rule="evenodd" d="M22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12ZM12 5.25C12.4142 5.25 12.75 5.58579 12.75 6V6.31673C14.3804 6.60867 15.75 7.83361 15.75 9.5C15.75 9.91421 15.4142 10.25 15 10.25C14.5858 10.25 14.25 9.91421 14.25 9.5C14.25 8.82154 13.6859 8.10339 12.75 7.84748V11.3167C14.3804 11.6087 15.75 12.8336 15.75 14.5C15.75 16.1664 14.3804 17.3913 12.75 17.6833V18C12.75 18.4142 12.4142 18.75 12 18.75C11.5858 18.75 11.25 18.4142 11.25 18V17.6833C9.61957 17.3913 8.25 16.1664 8.25 14.5C8.25 14.0858 8.58579 13.75 9 13.75C9.41421 13.75 9.75 14.0858 9.75 14.5C9.75 15.1785 10.3141 15.8966 11.25 16.1525V12.6833C9.61957 12.3913 8.25 11.1664 8.25 9.5C8.25 7.83361 9.61957 6.60867 11.25 6.31673V6C11.25 5.58579 11.5858 5.25 12 5.25Z" fill="#ffffff"></path> </g></svg>
-                      <p class="text">Consultar Saldo</p>
-                    </button>
-                </a>
-                <a href="/creditos/">
-                    <button class="button calccred">
-                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <path d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM8.73 7.66C9.54 7.66 10.21 8.32 10.21 9.14C10.21 9.95 9.55 10.62 8.73 10.62C7.92 10.62 7.25 9.96 7.25 9.14C7.25 8.32 7.91 7.66 8.73 7.66ZM8.85 15.8C8.7 15.95 8.51 16.02 8.32 16.02C8.13 16.02 7.94 15.95 7.79 15.8C7.5 15.51 7.5 15.03 7.79 14.74L14.34 8.19C14.63 7.9 15.11 7.9 15.4 8.19C15.69 8.48 15.69 8.96 15.4 9.25L8.85 15.8ZM15.27 16.34C14.46 16.34 13.79 15.68 13.79 14.86C13.79 14.05 14.45 13.38 15.27 13.38C16.08 13.38 16.75 14.04 16.75 14.86C16.75 15.68 16.09 16.34 15.27 16.34Z" fill="#ffffff"></path> </g></svg>
-                      <p class="text">Calcular Creditos</p>
-                    </button>
-                </a>
-                <a href="/registro/">
-                    <button class="button regdig">
-    <svg fill="#ffffff" height="200px" width="200px" version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" xml:space="preserve" stroke="#ffffff"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"> <g> <g> <path d="M409.921,34.205h-70.263c-3.354-9.93-12.752-17.102-23.8-17.102H289.76C281.839,6.451,269.292,0,256,0 s-25.839,6.451-33.76,17.102h-26.098c-11.048,0-20.446,7.172-23.8,17.102h-70.263c-18.566,0-33.67,15.105-33.67,33.67V478.33 c0,18.566,15.105,33.67,33.67,33.67h307.841c18.566,0,33.67-15.105,33.67-33.67V67.875 C443.591,49.309,428.486,34.205,409.921,34.205z M187.056,42.242c0-0.007,0.001-0.014,0.001-0.02c0-0.003,0-0.006,0-0.011 c0.005-5.005,4.078-9.075,9.085-9.075h30.397c2.854,0,5.493-1.517,6.929-3.985c4.781-8.213,13.204-13.117,22.532-13.117 s17.751,4.904,22.532,13.117c1.435,2.467,4.075,3.985,6.929,3.985h30.397c4.999,0,9.067,4.059,9.085,9.055 c0,0.011-0.001,0.02-0.001,0.031c0,0.021,0.003,0.042,0.003,0.062v26.126H187.056V42.242z M427.557,478.33 c0,9.725-7.912,17.637-17.637,17.637H102.079c-9.725,0-17.637-7.912-17.637-17.637V67.875c0-9.725,7.912-17.637,17.637-17.637 h68.944v26.188c0,4.427,3.589,8.017,8.017,8.017H332.96c4.427,0,8.017-3.589,8.017-8.017V50.238h68.944 c9.725,0,17.637,7.912,17.637,17.637V478.33z"></path> </g> </g> <g> <g> <path d="M256.086,34.205H256c-4.427,0-7.974,3.589-7.974,8.017c0,4.427,3.632,8.017,8.059,8.017s8.017-3.589,8.017-8.017 C264.102,37.794,260.513,34.205,256.086,34.205z"></path> </g> </g> <g> <g> <path d="M401.37,68.409h-34.206c-4.427,0-8.017,3.589-8.017,8.017s3.589,8.017,8.017,8.017h26.189v377.319H118.647V84.443h26.19 c4.427,0,8.017-3.589,8.017-8.017s-3.589-8.017-8.017-8.017H110.63c-4.427,0-8.017,3.589-8.017,8.017v393.353 c0,4.427,3.589,8.017,8.017,8.017H401.37c4.427,0,8.017-3.589,8.017-8.017V76.426C409.386,71.999,405.797,68.409,401.37,68.409z"></path> </g> </g> <g> <g> <path d="M204.693,171.023c-4.427,0-8.017,3.589-8.017,8.017c0,9.725-7.912,17.637-17.637,17.637s-17.637-7.912-17.637-17.637 s7.912-17.637,17.637-17.637c4.427,0,8.017-3.589,8.017-8.017s-3.589-8.017-8.017-8.017c-18.566,0-33.67,15.105-33.67,33.67 s15.105,33.67,33.67,33.67s33.67-15.105,33.67-33.67C212.71,174.612,209.12,171.023,204.693,171.023z"></path> </g> </g> <g> <g> <path d="M204.693,265.086c-4.427,0-8.017,3.589-8.017,8.017c0,9.725-7.912,17.637-17.637,17.637s-17.637-7.912-17.637-17.637 s7.912-17.637,17.637-17.637c4.427,0,8.017-3.589,8.017-8.017s-3.589-8.017-8.017-8.017c-18.566,0-33.67,15.105-33.67,33.67 s15.105,33.67,33.67,33.67s33.67-15.105,33.67-33.67C212.71,268.675,209.12,265.086,204.693,265.086z"></path> </g> </g> <g> <g> <path d="M358.614,282.188H238.898c-4.427,0-8.017,3.589-8.017,8.017s3.589,8.017,8.017,8.017h119.716 c4.427,0,8.017-3.589,8.017-8.017S363.041,282.188,358.614,282.188z"></path> </g> </g> <g> <g> <path d="M324.409,247.983h-85.511c-4.427,0-8.017,3.589-8.017,8.017s3.589,8.017,8.017,8.017h85.511 c4.427,0,8.017-3.589,8.017-8.017S328.837,247.983,324.409,247.983z"></path> </g> </g> <g> <g> <path d="M358.614,188.125H238.898c-4.427,0-8.017,3.589-8.017,8.017s3.589,8.017,8.017,8.017h119.716 c4.427,0,8.017-3.589,8.017-8.017S363.041,188.125,358.614,188.125z"></path> </g> </g> <g> <g> <path d="M324.409,153.921h-85.511c-4.427,0-8.017,3.589-8.017,8.017s3.589,8.017,8.017,8.017h85.511 c4.427,0,8.017-3.589,8.017-8.017S328.837,153.921,324.409,153.921z"></path> </g> </g> <g> <g> <path d="M204.693,359.148c-4.427,0-8.017,3.589-8.017,8.017c0,9.725-7.912,17.637-17.637,17.637s-17.637-7.912-17.637-17.637 s7.912-17.637,17.637-17.637c4.427,0,8.017-3.589,8.017-8.017s-3.589-8.017-8.017-8.017c-18.566,0-33.67,15.105-33.67,33.67 c0,18.566,15.105,33.67,33.67,33.67s33.67-15.105,33.67-33.67C212.71,362.738,209.12,359.148,204.693,359.148z"></path> </g> </g> <g> <g> <path d="M358.614,376.251H238.898c-4.427,0-8.017,3.589-8.017,8.017c0,4.427,3.589,8.017,8.017,8.017h119.716 c4.427,0,8.017-3.589,8.017-8.017C366.63,379.84,363.041,376.251,358.614,376.251z"></path> </g> </g> <g> <g> <path d="M324.409,342.046h-85.511c-4.427,0-8.017,3.589-8.017,8.017s3.589,8.017,8.017,8.017h85.511 c4.427,0,8.017-3.589,8.017-8.017S328.837,342.046,324.409,342.046z"></path> </g> </g> </g></svg>
-                      <p class="text">Registro Digital</p>
-                    </button>
-                </a>
+<header class="top">
+  <div class="bar">
+    <a href="/" aria-label="Inicio CAES"><img src="https://caes.cromstudio.com.ve/img/logo-comprimido.png" alt="Logo de CAES"></a>
+    <nav aria-label="Principal">
+      <ul>
+        <li><a href="#servicios">Servicios</a></li>
+        <li><a href="#galeria">Lo que hemos hecho</a></li>
+        <li><a href="#contacto">Contacto</a></li>
+        <li><a class="cta" href="/sistema/">Consultar saldo</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
 
-            </div>
-            </div>   
-        </div>
-        <div class="img-izq">
-            <img src="/img/caes-fondo.jpeg" alt="Fondo">
-        </div>
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <span class="tag"><i></i> Sector Sabaneta · Municipio Escuque</span>
+      <h1>El campo crece cuando <em>emprendemos juntos</em></h1>
+      <p class="sub">Caja Rural Agricola Emprendedores de Skuke (CAES): ahorro, créditos y confianza para las familias productoras de nuestra comunidad.</p>
+      <div class="acciones">
+        <a class="btn primario" href="/sistema/">Consultar saldo
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn fantasma" href="/creditos/">Calcular mi crédito</a>
+      </div>
+      <p class="ubic">RIF J-50805718-0</p>
     </div>
+  </div>
+
+  <section id="servicios">
+    <div class="wrap">
+      <div class="rv">
+        <span class="eyebrow">Servicios en línea</span>
+        <h2>Tu caja, en tu bolsillo</h2>
+        <p class="lead">Revisa tu dinero y planifica tu próximo crédito desde cualquier lugar, a cualquier hora.</p>
+      </div>
+      <div class="servicios">
+        <a class="card rv" href="/sistema/">
+          <span class="n">01</span>
+          <h3>Consulta de saldo</h3>
+          <p>Entra al portal del socio y revisa tus aportes, movimientos y saldo disponible.</p>
+          <span class="go">Entrar al sistema <span>→</span></span>
+        </a>
+        <a class="card alt rv" href="/creditos/">
+          <span class="n">02</span>
+          <h3>Calculadora de créditos</h3>
+          <p>Simula tu préstamo y conoce cuotas e intereses antes de solicitarlo.</p>
+          <span class="go">Calcular ahora <span>→</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="cifras" aria-label="CAES en cifras">
+    <div class="wrap">
+      <div class="rv">
+        <span class="eyebrow">CAES en cifras</span>
+        <h2>Cinco años creciendo con Escuque</h2>
+        <p class="lead" style="color:#3b4a3a">Resultados que se construyen con la confianza de cada socio.</p>
+      </div>
+      <div class="grid">
+        <div class="cifra rv"><strong><span data-n="250">250</span>+</strong><span>Socios</span></div>
+        <div class="cifra rv"><strong><span data-n="1000">1000</span>+</strong><span>Créditos otorgados</span></div>
+        <div class="cifra rv"><strong><span data-n="300">300</span>+</strong><span>Familias beneficiadas</span></div>
+        <div class="cifra rv"><strong><span data-n="5">5</span></strong><span>Años de trayectoria</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="galeria" style="background:var(--crema);color:var(--tinta);padding-top:20px">
+    <div class="wrap">
+      <div class="rv">
+        <span class="eyebrow" style="color:#2d7a43">Galería</span>
+        <h2>Lo que hemos hecho</h2>
+        <p class="lead" style="color:#3b4a3a">Asambleas, entregas de crédito y jornadas con la comunidad.</p>
+      </div>
+      <div class="galeria">
+        <figure class="rv"><img loading="lazy" src="/img/galeria/foto-1.jpg" onerror="this.onerror=null;this.src='/img/caes-fondo.jpeg'" alt="Asamblea de socios de CAES en Sabaneta, Escuque"><figcaption>Asamblea de socios</figcaption></figure>
+        <figure class="rv"><img loading="lazy" src="/img/galeria/foto-2.jpg" onerror="this.onerror=null;this.src='/img/caes-fondo.jpeg'" alt="Entrega de créditos a productores"><figcaption>Entrega de créditos</figcaption></figure>
+        <figure class="rv"><img loading="lazy" src="/img/galeria/foto-3.jpg" onerror="this.onerror=null;this.src='/img/caes-fondo.jpeg'" alt="Jornada con la comunidad de Escuque"><figcaption>Jornada comunitaria</figcaption></figure>
+        <figure class="rv"><img loading="lazy" src="/img/galeria/foto-4.jpg" onerror="this.onerror=null;this.src='/img/caes-fondo.jpeg'" alt="Proyecto agrícola apoyado por CAES"><figcaption>Proyectos agrícolas apoyados</figcaption></figure>
+        <figure class="rv"><img loading="lazy" src="/img/galeria/foto-5.jpg" onerror="this.onerror=null;this.src='/img/caes-fondo.jpeg'" alt="Capacitación a emprendedores"><figcaption>Capacitación</figcaption></figure>
+        <figure class="rv"><img loading="lazy" src="/img/galeria/foto-6.jpg" onerror="this.onerror=null;this.src='/img/caes-fondo.jpeg'" alt="Equipo de CAES"><figcaption>Nuestro equipo</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="contacto" style="background:var(--crema);padding-top:0">
+    <div class="wrap contacto">
+      <div class="caja rv">
+        <div>
+          <span class="eyebrow">Contacto</span>
+          <h2>Estamos cerca de ti</h2>
+          <p class="lead" style="margin-bottom:0">Escríbenos y te atendemos con gusto.</p>
+          <a class="btn wa" href="https://wa.me/584168578289" rel="noopener">Escribir por WhatsApp</a>
+        </div>
+        <ul>
+          <li><small>Ubicación</small>Sector Sabaneta, Municipio Escuque</li>
+          <li><small>RIF</small>J-50805718-0</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer style="background:var(--bosque)">
+  <div class="wrap">
+    <p>© <span id="anio"></span> Caja Rural Agricola Emprendedores de Skuke (CAES) · RIF J-50805718-0 · <a href="/terminos/">Términos y condiciones</a></p>
+  </div>
+</footer>
+
+<script>
+document.getElementById('anio').textContent = new Date().getFullYear();
+
+// Aparición al hacer scroll
+var io = new IntersectionObserver(function(es){
+  es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target); } });
+},{threshold:.15});
+document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
+
+// Contadores animados
+var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var co = new IntersectionObserver(function(es){
+  es.forEach(function(e){
+    if(!e.isIntersecting) return;
+    co.unobserve(e.target);
+    var el = e.target, fin = +el.dataset.n;
+    if(reduce){ el.textContent = fin; return; }
+    var t0 = performance.now(), dur = 1400;
+    (function paso(t){
+      var p = Math.min((t - t0)/dur, 1);
+      el.textContent = Math.round(fin * (1 - Math.pow(1 - p, 3)));
+      if(p < 1) requestAnimationFrame(paso);
+    })(t0);
+  });
+},{threshold:.6});
+document.querySelectorAll('[data-n]').forEach(function(el){ co.observe(el); });
+</script>
 </body>
 </html>
-
-
-
-
-
