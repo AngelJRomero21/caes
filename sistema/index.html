@@ -501,7 +501,7 @@
             if (!paquete) {
                 return {
                     ok: false,
-                    mensaje: 'No se pudo cargar el archivo de datos cifrados. Verifica que datos_portal_cifrados.json esté publicado.'
+                    mensaje: 'No se pudo cargar la información.'
                 };
             }
 
@@ -553,7 +553,7 @@
             } catch (err) {
                 return {
                     ok: false,
-                    mensaje: 'No se pudo descifrar tu perfil. Verifica que tu código y cédula sean correctos.'
+                    mensaje: 'No se pudo verificar tu perfil. Verifica que tu código y cédula sean correctos.'
                 };
             }
         }
