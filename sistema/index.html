@@ -429,347 +429,125 @@
         // =====================================================================
         // 1. CONFIGURACIÓN, REFERENCIAS DEL DOM Y HELPERS
         // =====================================================================
-        const CAES_API_URL = 'https://caes.page.gd/api/portal_socio.php';
-        const CAES_API_KEY = 'CAES_2026_S3CR3T_K3Y_CROMSTUDIO_9842';
+        // Intenta leer primero desde caes.page.gd; si el anti-bot de .page.gd bloquea
+        // el acceso CORS, intenta automáticamente con ./datos_portal_cifrados.json local.
+        const FUENTES_JSON_CIFRADO = [
+            'https://caes.page.gd/portal_datos/datos_portal_cifrados.json',
+            './datos_portal_cifrados.json'
+        ];
+        const IDX_PEPPER = 'CAES_IDX_2026';
 
         const STORAGE_DATA = 'caes_portal_data';
         const STORAGE_CRED = 'caes_portal_cred';
         const STORAGE_SYNC = 'caes_portal_sync';
-
-        const vistaLogin       = document.getElementById('vistaLogin');
-        const vistaDashboard   = document.getElementById('vistaDashboard');
-        const formLogin        = document.getElementById('formAccesoSocio');
-        const inputCodigo      = document.getElementById('inputCodigo');
-        const inputCedula      = document.getElementById('inputCedula');
-        const btnConsultar     = document.getElementById('btnConsultar');
-        const alertaLogin      = document.getElementById('alertaLogin');
-        const alertaLoginTexto = document.getElementById('alertaLoginTexto');
-
-        const anioFooter = document.getElementById('anioFooter');
-        if (anioFooter) anioFooter.textContent = new Date().getFullYear();
-
-        function esc(str) {
-            return String(str ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        function fmtNum(val, dec = 2) {
-            const n = parseFloat(val);
-            return (isNaN(n) ? 0 : n).toLocaleString('en-US', {
-                minimumFractionDigits: dec,
-                maximumFractionDigits: dec
-            });
-        }
-
-        function fmtMoney(val) {
-            return '$' + fmtNum(val, 2);
-        }
-
-        function ahoraLegible() {
-            const d = new Date();
-            const pad = (n) => String(n).padStart(2, '0');
-            let h = d.getHours();
-            const ampm = h >= 12 ? 'PM' : 'AM';
-            h = h % 12 || 12;
-            return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(h)}:${pad(d.getMinutes())} ${ampm}`;
-        }
-
-        function mostrarErrorLogin(msg) {
-            alertaLoginTexto.textContent = msg;
-            alertaLogin.classList.remove('d-none');
-            alertaLogin.classList.add('d-flex');
-        }
-
-        function ocultarErrorLogin() {
-            alertaLogin.classList.add('d-none');
-            alertaLogin.classList.remove('d-flex');
-            alertaLoginTexto.textContent = '';
-        }
-
-        function mostrarAvisoDash(tipo, msg) {
-            const zona = document.getElementById('zonaAlertasDash');
-            if (!zona) return;
-            const icono = tipo === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill';
-            zona.innerHTML = `
-                <div class="alert alert-${tipo} alert-dismissible fade show small shadow-sm">
-                    <i class="bi ${icono} me-1"></i> ${esc(msg)}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            `;
-        }
-
+// ... existing code ... -->
         // =====================================================================
-        // 2. PETICIÓN A LA API DE caes.page.gd VIA FETCH (CORS SIMPLE SIN PREFLIGHT)
+        // 2. DESCARGA DEL JSON CIFRADO Y DESCIFRADO LOCAL (PBKDF2 + AES-256-GCM)
         // =====================================================================
-        async function consultarApiSocio(codigo, cedula) {
-            try {
-                // Usar URLSearchParams evita el preflight OPTIONS (CORS simple)
-                const formBody = new URLSearchParams();
-                formBody.append('api_key', CAES_API_KEY);
-                formBody.append('codigo', codigo.trim().toUpperCase());
-                formBody.append('cedula', cedula.trim());
+        function b64ToBytes(b64) {
+            const bin = atob(b64);
+            const arr = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            return arr;
+        }
 
-                const resp = await fetch(CAES_API_URL, {
-                    method: 'POST',
-                    mode: 'cors',
-                    body: formBody
-                });
+        async function sha256Hex(texto) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
 
-                const json = await resp.json().catch(() => null);
-                if (!json || typeof json !== 'object') {
-                    return { ok: false, mensaje: `Respuesta inesperada del servidor central (HTTP ${resp.status}).` };
+        async function cargarPaqueteCifrado() {
+            const ts = Date.now();
+            for (const urlBase of FUENTES_JSON_CIFRADO) {
+                try {
+                    const resp = await fetch(`${urlBase}?v=${ts}`, { cache: 'no-store' });
+                    if (!resp.ok) continue;
+                    const json = await resp.json().catch(() => null);
+                    if (json && json.registros && typeof json.registros === 'object') {
+                        return json;
+                    }
+                } catch (e) {
+                    // Continuar con la siguiente fuente disponible
                 }
-                return json;
+            }
+            return null;
+        }
+
+        async function consultarApiSocio(codigo, cedula) {
+            if (!window.crypto || !crypto.subtle) {
+                return { ok: false, mensaje: 'Tu navegador no soporta cifrado Web Crypto (requiere HTTPS).' };
+            }
+
+            const codNorm = codigo.trim().toUpperCase().replace(/[\s\-]+/g, '');
+            const cedNorm = cedula.trim().replace(/[^0-9]/g, '');
+
+            if (!codNorm || cedNorm.length < 5) {
+                return { ok: false, mensaje: 'Ingresa un código de socio y una cédula de identidad válidos.' };
+            }
+
+            const paquete = await cargarPaqueteCifrado();
+            if (!paquete) {
+                return {
+                    ok: false,
+                    mensaje: 'No se pudo cargar el archivo de datos cifrados. Verifica que datos_portal_cifrados.json esté publicado.'
+                };
+            }
+
+            const idxHash = (await sha256Hex(`${codNorm}|${cedNorm}|${IDX_PEPPER}`)).slice(0, 24);
+            const registro = paquete.registros[idxHash];
+
+            if (!registro || !registro.s || !registro.i || !registro.d) {
+                return {
+                    ok: false,
+                    mensaje: 'Los datos no coinciden con ningún socio activo. Verifica tu código y número de cédula.'
+                };
+            }
+
+            try {
+                const enc         = new TextEncoder();
+                const saltBytes   = b64ToBytes(registro.s);
+                const ivBytes     = b64ToBytes(registro.i);
+                const cipherBytes = b64ToBytes(registro.d);
+                const iteraciones = parseInt(paquete.iter, 10) || 20000;
+
+                const keyMaterial = await crypto.subtle.importKey(
+                    'raw',
+                    enc.encode(`${codNorm}:${cedNorm}`),
+                    'PBKDF2',
+                    false,
+                    ['deriveKey']
+                );
+
+                const aesKey = await crypto.subtle.deriveKey(
+                    { name: 'PBKDF2', salt: saltBytes, iterations: iteraciones, hash: 'SHA-256' },
+                    keyMaterial,
+                    { name: 'AES-GCM', length: 256 },
+                    false,
+                    ['decrypt']
+                );
+
+                const plainBuf = await crypto.subtle.decrypt(
+                    { name: 'AES-GCM', iv: ivBytes },
+                    aesKey,
+                    cipherBytes
+                );
+
+                const datosSocio = JSON.parse(new TextDecoder().decode(plainBuf));
+                return {
+                    ok: true,
+                    data: datosSocio,
+                    actualizado: paquete.actualizado || ahoraLegible()
+                };
             } catch (err) {
                 return {
                     ok: false,
-                    mensaje: 'El servidor central (caes.page.gd) bloqueó la consulta externa por CORS/Anti-Bot. Usa el portal directo en caes.page.gd/portal_socios.php.'
+                    mensaje: 'No se pudo descifrar tu perfil. Verifica que tu código y cédula sean correctos.'
                 };
             }
         }
-
-        // =====================================================================
-        // 3. RENDERIZADO DEL PERFIL Y ESTADO DE CUENTA
-        // =====================================================================
-        function renderizarPerfil(perfil, horaSync) {
-            const socio       = perfil.socio || {};
-            const saldos      = perfil.saldos || {};
-            const resCred     = perfil.resumen_creditos || {};
-            const creditos    = perfil.creditos || [];
-            const movimientos = perfil.movimientos || [];
-            const pagos       = perfil.pagos || [];
-            const dividendos  = perfil.dividendos || [];
-
-            document.getElementById('lblHoraSync').textContent   = horaSync || ahoraLegible();
-            document.getElementById('lblFechaPrint').textContent = ahoraLegible();
-
-            // Identidad
-            document.getElementById('sCodigo').textContent       = socio.codigo || '--';
-            document.getElementById('sTipo').textContent         = socio.tipo || '--';
-            document.getElementById('sEstado').textContent       = socio.estado || '--';
-            document.getElementById('sNombre').textContent       = socio.nombre || '--';
-            document.getElementById('sCedula').textContent       = socio.cedula || '--';
-            document.getElementById('sOficina').textContent      = socio.oficina || '--';
-            document.getElementById('sTelefono').textContent     = socio.telefono_mask || '--';
-            document.getElementById('sPatrimonio').textContent   = fmtMoney(saldos.capital_total_usd);
-            document.getElementById('sFechaIngreso').textContent = socio.fecha_ingreso || '--';
-
-            // Alertas de mora / expediente
-            let htmlAlertas = '';
-            if ((resCred.vencidos_count || 0) > 0) {
-                htmlAlertas += `
-                    <div class="alert alert-danger border-danger shadow-sm d-flex align-items-center gap-2 small mb-3">
-                        <i class="bi bi-exclamation-octagon-fill fs-5"></i>
-                        <div>
-                            Tienes <strong>${parseInt(resCred.vencidos_count, 10)} crédito(s) vencido(s)</strong> con una mora estimada de <strong>${fmtMoney(resCred.mora_estimada)}</strong>. Comunícate con la administración de CAES para regularizar tu pago.
-                        </div>
-                    </div>
-                `;
-            }
-            if (Array.isArray(socio.docs_faltantes) && socio.docs_faltantes.length > 0) {
-                htmlAlertas += `
-                    <div class="alert alert-warning border-warning shadow-sm d-flex align-items-center gap-2 small mb-4 no-print">
-                        <i class="bi bi-folder-x fs-5"></i>
-                        <div>
-                            <strong>Expediente incompleto:</strong> Te falta consignar en oficina: <strong>${esc(socio.docs_faltantes.join(', '))}</strong>.
-                        </div>
-                    </div>
-                `;
-            }
-            document.getElementById('zonaAlertasSocio').innerHTML = htmlAlertas;
-
-            // KPIs
-            document.getElementById('kpiCuotasUsd').textContent     = fmtMoney(saldos.capital_acciones_usd);
-            document.getElementById('kpiCuotasCant').textContent    = fmtNum(saldos.total_acciones, 2);
-            document.getElementById('kpiAhorrosUsd').textContent    = fmtMoney(saldos.capital_ahorros_usd);
-            document.getElementById('kpiDividendosUsd').textContent = fmtMoney(saldos.total_dividendos_usd);
-            document.getElementById('kpiDeudaUsd').textContent      = fmtMoney(resCred.deuda_total_actual);
-            document.getElementById('kpiCredActivos').textContent   = parseInt(resCred.activos_count || 0, 10);
-
-            const cardDeuda = document.getElementById('cardDeudaKpi');
-            const lblDeuda  = document.getElementById('kpiDeudaUsd');
-            const tieneDeuda = (parseFloat(resCred.deuda_total_actual) || 0) > 0;
-            cardDeuda.classList.toggle('border-danger', tieneDeuda);
-            cardDeuda.classList.toggle('border-secondary', !tieneDeuda);
-            lblDeuda.classList.toggle('text-danger', tieneDeuda);
-            lblDeuda.classList.toggle('text-dark', !tieneDeuda);
-
-            // Contadores de pestañas
-            document.getElementById('cntCreditos').textContent    = creditos.length;
-            document.getElementById('cntMovimientos').textContent = movimientos.length;
-            document.getElementById('cntPagos').textContent       = pagos.length;
-            document.getElementById('cntDividendos').textContent  = dividendos.length;
-
-            // Pestaña 1: Créditos
-            const contCred = document.getElementById('contenedorCreditos');
-            if (creditos.length === 0) {
-                contCred.innerHTML = `
-                    <div class="card border-0 shadow-sm rounded-4 p-5 text-center text-muted">
-                        <i class="bi bi-check-circle text-success fs-1 d-block mb-2"></i>
-                        No posees créditos registrados actualmente.
-                    </div>
-                `;
-            } else {
-                contCred.innerHTML = '<div class="row g-3">' + creditos.map(c => {
-                    const borde = c.dias_mora > 0 ? 'border-danger' : (c.es_activo ? 'border-primary' : 'border-success');
-                    const badgeEst = c.estado === 'Pagado' ? 'bg-success' : ((c.dias_mora > 0 || c.estado === 'Vencido') ? 'bg-danger' : 'bg-primary');
-                    let badgeVenc = '';
-                    if (c.dias_mora > 0) {
-                        badgeVenc = `<span class="badge bg-danger ms-1">${parseInt(c.dias_mora, 10)}d atraso</span>`;
-                    } else if (c.es_activo && c.dias_restantes <= 7) {
-                        badgeVenc = `<span class="badge bg-warning text-dark ms-1">Faltan ${parseInt(c.dias_restantes, 10)}d</span>`;
-                    }
-
-                    const bloqueActivo = c.es_activo ? `
-                        <div class="d-flex justify-content-between small mb-1">
-                            <span class="text-muted">Capital Pendiente:</span>
-                            <strong>${fmtMoney(c.capital_pendiente)}</strong>
-                        </div>
-                        <div class="d-flex justify-content-between small mb-1">
-                            <span class="text-muted">Interés Pendiente:</span>
-                            <strong class="text-warning-emphasis">${fmtMoney(c.interes_pendiente)}</strong>
-                        </div>
-                        ${c.mora_estimada > 0 ? `
-                            <div class="d-flex justify-content-between small mb-1">
-                                <span class="text-danger">Mora Estimada:</span>
-                                <strong class="text-danger">${fmtMoney(c.mora_estimada)}</strong>
-                            </div>
-                        ` : ''}
-                        <div class="d-flex justify-content-between fw-bold border-top pt-2 mt-2">
-                            <span>Total Actual a Liquidar:</span>
-                            <span class="text-danger fs-5">${fmtMoney(c.deuda_total)}</span>
-                        </div>
-                    ` : '';
-
-                    return `
-                        <div class="col-md-6">
-                            <div class="card border-0 shadow-sm rounded-4 h-100 border-top border-4 ${borde}">
-                                <div class="card-body p-4">
-                                    <div class="d-flex justify-content-between align-items-start mb-2">
-                                        <div>
-                                            <span class="font-monospace fw-bold text-primary fs-6">${esc(c.numero)}</span>
-                                            <span class="text-muted small ms-1">&middot; ${esc(c.plazo)} (${fmtNum(c.tasa_interes, 2)}%)</span>
-                                            <div class="fw-semibold text-dark small mt-1">${esc(c.concepto)}</div>
-                                        </div>
-                                        <span class="badge ${badgeEst}">${esc(c.estado)}</span>
-                                    </div>
-                                    <div class="row g-2 small bg-light rounded-3 p-2 my-3">
-                                        <div class="col-6">
-                                            <span class="text-muted d-block">Otorgado:</span>
-                                            <strong>${esc(c.fecha_otorgamiento)}</strong> (${fmtMoney(c.capital_original)})
-                                        </div>
-                                        <div class="col-6">
-                                            <span class="text-muted d-block">Vencimiento:</span>
-                                            <strong class="${c.dias_mora > 0 ? 'text-danger' : ''}">${esc(c.fecha_vencimiento)}</strong>
-                                            ${badgeVenc}
-                                        </div>
-                                    </div>
-                                    ${bloqueActivo}
-                                    <div class="mt-3">
-                                        <div class="d-flex justify-content-between small text-muted mb-1">
-                                            <span>Capital amortizado</span>
-                                            <span>${fmtNum(c.avance_pago_pct, 1)}%</span>
-                                        </div>
-                                        <div class="progress" style="height: 8px;">
-                                            <div class="progress-bar ${c.estado === 'Pagado' ? 'bg-success' : 'bg-primary'}" style="width: ${parseFloat(c.avance_pago_pct) || 0}%;"></div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }).join('') + '</div>';
-            }
-
-            // Pestaña 2: Movimientos de Acciones y Ahorros
-            const tbMov = document.getElementById('tbodyMovimientos');
-            tbMov.innerHTML = movimientos.length === 0
-                ? '<tr><td colspan="5" class="text-center py-4 text-muted">No hay movimientos registrados.</td></tr>'
-                : movimientos.map(m => {
-                    const esC = m.tipo_movimiento === 'Compra';
-                    return `
-                        <tr>
-                            <td class="ps-3 text-muted">${esc(m.fecha)}</td>
-                            <td>
-                                <span class="badge ${esC ? 'bg-success' : 'bg-danger'}">${esc(m.tipo_movimiento)}</span>
-                                <span class="badge bg-secondary-subtle text-dark border">${esc(m.tipo_inversion)}</span>
-                            </td>
-                            <td>
-                                ${esc(m.concepto)}
-                                ${m.referencia ? `<small class="d-block text-muted">Ref: ${esc(m.referencia)}</small>` : ''}
-                            </td>
-                            <td class="text-end font-monospace">${parseFloat(m.cuotas) > 0 ? fmtNum(m.cuotas, 4) : '-'}</td>
-                            <td class="text-end pe-3 fw-bold ${esC ? 'text-success' : 'text-danger'}">
-                                ${esC ? '+' : '-'}${fmtMoney(m.monto_usd)}
-                            </td>
-                        </tr>
-                    `;
-                }).join('');
-
-            // Pestaña 3: Pagos de Créditos
-            const tbPag = document.getElementById('tbodyPagos');
-            tbPag.innerHTML = pagos.length === 0
-                ? '<tr><td colspan="7" class="text-center py-4 text-muted">No hay pagos de créditos registrados.</td></tr>'
-                : pagos.map(pg => `
-                    <tr>
-                        <td class="ps-3 text-muted">${esc(pg.fecha)}</td>
-                        <td class="font-monospace fw-bold text-primary">${esc(pg.credito_num)}</td>
-                        <td>
-                            <span class="badge bg-light text-dark border">${esc(pg.tipo_pago)}</span>
-                            ${pg.referencia ? `<small class="d-block text-muted">Ref: ${esc(pg.referencia)}</small>` : ''}
-                        </td>
-                        <td class="text-end">${fmtMoney(pg.monto_capital)}</td>
-                        <td class="text-end text-warning-emphasis">${fmtMoney(pg.monto_interes)}</td>
-                        <td class="text-end text-danger">${fmtMoney(pg.monto_mora)}</td>
-                        <td class="text-end pe-3 fw-bold text-success">${fmtMoney(pg.monto_usd)}</td>
-                    </tr>
-                `).join('');
-
-            // Pestaña 4: Dividendos
-            const tbDiv = document.getElementById('tbodyDividendos');
-            tbDiv.innerHTML = dividendos.length === 0
-                ? '<tr><td colspan="3" class="text-center py-4 text-muted">Aún no hay reparticiones de beneficios registradas.</td></tr>'
-                : dividendos.map(dv => `
-                    <tr>
-                        <td class="ps-3 text-muted">${esc(dv.fecha)}</td>
-                        <td class="fw-semibold">Repartición de Beneficios #${parseInt(dv.reparticion_id, 10)}</td>
-                        <td class="text-end pe-3 fw-bold text-success">+${fmtMoney(dv.monto_usd)}</td>
-                    </tr>
-                `).join('');
-
-            vistaLogin.classList.add('d-none');
-            vistaDashboard.classList.remove('d-none');
-        }
-
-        // =====================================================================
-        // 4. EVENTOS DE FORMULARIO, ACTUALIZAR Y SALIR
-        // =====================================================================
-        formLogin.addEventListener('submit', async function(e) {
-            e.preventDefault();
-            ocultarErrorLogin();
-
-            const codigo = inputCodigo.value.trim().toUpperCase();
-            const cedula = inputCedula.value.trim();
-
-            if (!codigo || !cedula) {
-                mostrarErrorLogin('Por favor, ingresa tu código de socio y tu número de cédula de identidad.');
-                return;
-            }
-
-            btnConsultar.disabled = true;
-            btnConsultar.innerHTML = '<span class="spinner-border spinner-border-sm"></span><span>Consultando cuenta...</span>';
-
-            const res = await consultarApiSocio(codigo, cedula);
-
-            btnConsultar.disabled = false;
-            btnConsultar.innerHTML = '<i class="bi bi-search"></i><span>Consultar Mi Perfil</span>';
-
+// ... existing code ... -->
             if (res.ok && res.data) {
-                const sync = ahoraLegible();
+                const sync = res.actualizado || ahoraLegible();
                 sessionStorage.setItem(STORAGE_DATA, JSON.stringify(res.data));
                 sessionStorage.setItem(STORAGE_CRED, JSON.stringify({ codigo, cedula }));
                 sessionStorage.setItem(STORAGE_SYNC, sync);
@@ -793,38 +571,10 @@
             this.innerHTML = '<i class="bi bi-arrow-clockwise me-1"></i>Actualizar';
 
             if (res.ok && res.data) {
-                const sync = ahoraLegible();
+                const sync = res.actualizado || ahoraLegible();
                 sessionStorage.setItem(STORAGE_DATA, JSON.stringify(res.data));
                 sessionStorage.setItem(STORAGE_SYNC, sync);
                 renderizarPerfil(res.data, sync);
-                mostrarAvisoDash('success', 'Información actualizada en tiempo real desde CAES.');
+                mostrarAvisoDash('success', 'Información actualizada correctamente.');
             } else {
-                mostrarAvisoDash('danger', res.mensaje || 'No se pudo actualizar la información.');
-            }
-        });
-
-        document.getElementById('btnSalir').addEventListener('click', function() {
-            sessionStorage.removeItem(STORAGE_DATA);
-            sessionStorage.removeItem(STORAGE_CRED);
-            sessionStorage.removeItem(STORAGE_SYNC);
-            document.getElementById('zonaAlertasDash').innerHTML = '';
-            inputCodigo.value = '';
-            inputCedula.value = '';
-            vistaDashboard.classList.add('d-none');
-            vistaLogin.classList.remove('d-none');
-            inputCodigo.focus();
-        });
-
-        // Restaurar sesión si el socio recargó la pestaña
-        const savedData = sessionStorage.getItem(STORAGE_DATA);
-        if (savedData) {
-            try {
-                renderizarPerfil(JSON.parse(savedData), sessionStorage.getItem(STORAGE_SYNC) || ahoraLegible());
-            } catch (e) {
-                sessionStorage.removeItem(STORAGE_DATA);
-            }
-        }
-    })();
-    </script>
-</body>
-</html>
+// ... existing code ... -->
