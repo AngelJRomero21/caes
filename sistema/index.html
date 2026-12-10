@@ -427,91 +427,20 @@
     <script>
     (function() {
         // =====================================================================
-        // 1. CONFIGURACIÓN DE CONEXIÓN CON TU API EN caes.page.gd
-        //    Debe coincidir con CAES_PORTAL_API_KEY en api/portal_socio.php
-        // =====================================================================
-        const CAES_API_URL = 'https://caes.page.gd/api/portal_socio.php';
-        const CAES_API_KEY = 'CAES_2026_S3CR3T_K3Y_CROMSTUDIO_9842';
-
-        const STORAGE_DATA = 'caes_portal_perfil_v1';
-        const STORAGE_CRED = 'caes_portal_cred_v1';
-        const STORAGE_SYNC = 'caes_portal_sync_v1';
-
-        const vistaLogin     = document.getElementById('vistaLogin');
-        const vistaDashboard = document.getElementById('vistaDashboard');
-        const formLogin      = document.getElementById('formAccesoSocio');
-        const inputCodigo    = document.getElementById('inputCodigo');
-        const inputCedula    = document.getElementById('inputCedula');
-        const btnConsultar   = document.getElementById('btnConsultar');
-        const alertaLogin    = document.getElementById('alertaLogin');
-        const alertaLoginTxt = document.getElementById('alertaLoginTexto');
-
-        document.getElementById('anioFooter').textContent = new Date().getFullYear();
-
-        // Escapado seguro contra XSS
-        function esc(valor) {
-            return String(valor ?? '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
-
-        function fmtMoney(n) {
-            const num = parseFloat(n) || 0;
-            return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        }
-
-        function fmtNum(n, dec = 2) {
-            const num = parseFloat(n) || 0;
-            return num.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
-        }
-
-        function ahoraLegible() {
-            const d = new Date();
-            return d.toLocaleDateString('es-VE') + ' ' + d.toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' });
-        }
-
-        function mostrarErrorLogin(msg) {
-            alertaLoginTxt.textContent = msg;
-            alertaLogin.classList.remove('d-none');
-            alertaLogin.classList.add('d-flex');
-        }
-
-        function ocultarErrorLogin() {
-            alertaLogin.classList.add('d-none');
-            alertaLogin.classList.remove('d-flex');
-        }
-
-        function mostrarAvisoDash(tipo, texto) {
-            const zona = document.getElementById('zonaAlertasDash');
-            zona.innerHTML = `
-                <div class="alert alert-${tipo} alert-dismissible fade show small shadow-sm">
-                    <i class="bi ${tipo === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill'} me-1"></i>
-                    ${esc(texto)}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            `;
-        }
-
-        // =====================================================================
-        // 2. PETICIÓN A LA API DE caes.page.gd VIA FETCH (CORS)
+        // 2. PETICIÓN A LA API DE caes.page.gd VIA FETCH (CORS SIMPLE SIN PREFLIGHT)
         // =====================================================================
         async function consultarApiSocio(codigo, cedula) {
             try {
+                // Usar URLSearchParams evita el preflight OPTIONS (CORS simple)
+                const formBody = new URLSearchParams();
+                formBody.append('api_key', CAES_API_KEY);
+                formBody.append('codigo', codigo.trim().toUpperCase());
+                formBody.append('cedula', cedula.trim());
+
                 const resp = await fetch(CAES_API_URL, {
                     method: 'POST',
                     mode: 'cors',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CAES-API-KEY': CAES_API_KEY
-                    },
-                    body: JSON.stringify({
-                        codigo: codigo.trim().toUpperCase(),
-                        cedula: cedula.trim()
-                    })
+                    body: formBody
                 });
 
                 const json = await resp.json().catch(() => null);
@@ -522,7 +451,7 @@
             } catch (err) {
                 return {
                     ok: false,
-                    mensaje: 'No se pudo conectar con el servidor central de CAES. Verifica tu conexión a internet e intenta nuevamente.'
+                    mensaje: 'El servidor central (caes.page.gd) bloqueó la consulta externa por CORS/Anti-Bot. Usa el portal directo en caes.page.gd/portal_socios.php.'
                 };
             }
         }
