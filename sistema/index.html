@@ -424,8 +424,84 @@
     </section>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
+    <script data-cfasync="false">
     (function() {
+        // =====================================================================
+        // 1. CONFIGURACIÓN, REFERENCIAS DEL DOM Y HELPERS
+        // =====================================================================
+        const CAES_API_URL = 'https://caes.page.gd/api/portal_socio.php';
+        const CAES_API_KEY = 'CAES_2026_S3CR3T_K3Y_CROMSTUDIO_9842';
+
+        const STORAGE_DATA = 'caes_portal_data';
+        const STORAGE_CRED = 'caes_portal_cred';
+        const STORAGE_SYNC = 'caes_portal_sync';
+
+        const vistaLogin       = document.getElementById('vistaLogin');
+        const vistaDashboard   = document.getElementById('vistaDashboard');
+        const formLogin        = document.getElementById('formAccesoSocio');
+        const inputCodigo      = document.getElementById('inputCodigo');
+        const inputCedula      = document.getElementById('inputCedula');
+        const btnConsultar     = document.getElementById('btnConsultar');
+        const alertaLogin      = document.getElementById('alertaLogin');
+        const alertaLoginTexto = document.getElementById('alertaLoginTexto');
+
+        const anioFooter = document.getElementById('anioFooter');
+        if (anioFooter) anioFooter.textContent = new Date().getFullYear();
+
+        function esc(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function fmtNum(val, dec = 2) {
+            const n = parseFloat(val);
+            return (isNaN(n) ? 0 : n).toLocaleString('en-US', {
+                minimumFractionDigits: dec,
+                maximumFractionDigits: dec
+            });
+        }
+
+        function fmtMoney(val) {
+            return '$' + fmtNum(val, 2);
+        }
+
+        function ahoraLegible() {
+            const d = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            let h = d.getHours();
+            const ampm = h >= 12 ? 'PM' : 'AM';
+            h = h % 12 || 12;
+            return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(h)}:${pad(d.getMinutes())} ${ampm}`;
+        }
+
+        function mostrarErrorLogin(msg) {
+            alertaLoginTexto.textContent = msg;
+            alertaLogin.classList.remove('d-none');
+            alertaLogin.classList.add('d-flex');
+        }
+
+        function ocultarErrorLogin() {
+            alertaLogin.classList.add('d-none');
+            alertaLogin.classList.remove('d-flex');
+            alertaLoginTexto.textContent = '';
+        }
+
+        function mostrarAvisoDash(tipo, msg) {
+            const zona = document.getElementById('zonaAlertasDash');
+            if (!zona) return;
+            const icono = tipo === 'success' ? 'bi-check-circle-fill' : 'bi-exclamation-triangle-fill';
+            zona.innerHTML = `
+                <div class="alert alert-${tipo} alert-dismissible fade show small shadow-sm">
+                    <i class="bi ${icono} me-1"></i> ${esc(msg)}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+        }
+
         // =====================================================================
         // 2. PETICIÓN A LA API DE caes.page.gd VIA FETCH (CORS SIMPLE SIN PREFLIGHT)
         // =====================================================================
