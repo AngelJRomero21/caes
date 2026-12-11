@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Portal del Socio — Caja Rural Agricola Emprendedores de Skuke (CAES)</title>
+    <title>Portal del Socio — Caja Agrícola Rural de Escuque (CAES)</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -140,11 +140,10 @@
                 <div class="logo-badge mb-3">
                     <i class="bi bi-bank2"></i>
                 </div>
-                <br>
                 <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-1 mb-2" style="font-size: 0.7rem; letter-spacing: 0.06em;">
                     PORTAL DEL SOCIO
                 </span>
-                <h4 class="fw-bold text-dark mb-1" style="letter-spacing: -0.02em;">Caja Rural Agricola Emprendedores de Skuke</h4>
+                <h4 class="fw-bold text-dark mb-1" style="letter-spacing: -0.02em;">Caja Agrícola Rural de Escuque</h4>
                 <p class="text-muted small mb-0">Consulta tus ahorros, acciones, dividendos y créditos en línea.</p>
             </div>
 
@@ -308,6 +307,11 @@
                         <i class="bi bi-graph-up-arrow me-1"></i>Beneficios <span class="badge bg-secondary-subtle text-dark ms-1" id="cntDividendos">0</span>
                     </button>
                 </li>
+                <li class="nav-item">
+                    <button class="nav-link" id="btnTabDocumentos" data-bs-toggle="pill" data-bs-target="#tab-documentos" type="button">
+                        <i class="bi bi-file-earmark-check me-1"></i>Documentos <span class="badge bg-secondary-subtle text-dark ms-1" id="cntDocumentos">0</span>
+                    </button>
+                </li>
             </ul>
 
             <div class="tab-content">
@@ -381,6 +385,11 @@
                         </div>
                     </div>
                 </div>
+
+                <div class="tab-pane fade" id="tab-documentos">
+                    <h6 class="fw-bold text-uppercase text-muted small mb-3 d-none d-print-block">5. Documentos y Firmas Electrónicas</h6>
+                    <div id="contenedorDocumentos"></div>
+                </div>
             </div>
         </div>
     </section>
@@ -389,7 +398,6 @@
     <script data-cfasync="false">
     (function() {
         const FUENTES_JSON_CIFRADO = [
-            'https://caes.page.gd/portal_datos/datos_portal_cifrados.json',
             './datos_portal_cifrados.json'
         ];
         const IDX_PEPPER = 'CAES_IDX_2026';
@@ -501,7 +509,7 @@
             if (!paquete) {
                 return {
                     ok: false,
-                    mensaje: 'No se pudo cargar la información.'
+                    mensaje: 'No se pudo cargar el archivo de datos cifrados. Verifica que datos_portal_cifrados.json esté publicado.'
                 };
             }
 
@@ -553,7 +561,7 @@
             } catch (err) {
                 return {
                     ok: false,
-                    mensaje: 'No se pudo verificar tu perfil. Verifica que tu código y cédula sean correctos.'
+                    mensaje: 'No se pudo descifrar tu perfil. Verifica que tu código y cédula sean correctos.'
                 };
             }
         }
@@ -562,10 +570,12 @@
             const socio       = data.socio || {};
             const saldos      = data.saldos || {};
             const resCred     = data.resumen_creditos || {};
+            const resDocs     = data.resumen_docs || {};
             const creditos    = data.creditos || [];
             const movimientos = data.movimientos || [];
             const pagos       = data.pagos || [];
             const dividendos  = data.dividendos || [];
+            const documentos  = data.documentos || [];
 
             document.getElementById('lblHoraSync').textContent   = syncText || ahoraLegible();
             document.getElementById('lblFechaPrint').textContent = ahoraLegible();
@@ -616,12 +626,39 @@
                     '<div><strong>Expediente incompleto:</strong> Te falta consignar en oficina: <strong>' + esc(socio.docs_faltantes.join(', ')) + '</strong>.</div>' +
                     '</div>';
             }
+            const cantDocsPend = parseInt(resDocs.pendientes, 10) || 0;
+            if (cantDocsPend > 0) {
+                htmlAlertas +=
+                    '<div class="alert alert-primary border-primary shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-2 small mb-4 no-print">' +
+                    '<div class="d-flex align-items-center gap-2">' +
+                    '<i class="bi bi-vector-pen fs-5"></i>' +
+                    '<div>Tienes <strong>' + cantDocsPend + ' documento(s) pendiente(s) por firmar</strong> electrónicamente.</div>' +
+                    '</div>' +
+                    '<button type="button" class="btn btn-sm btn-primary fw-bold rounded-pill px-3" id="btnIrADocsPendientes">Ver y Firmar</button>' +
+                    '</div>';
+            }
             document.getElementById('zonaAlertasSocio').innerHTML = htmlAlertas;
+
+            const btnIrDocs = document.getElementById('btnIrADocsPendientes');
+            if (btnIrDocs) {
+                btnIrDocs.addEventListener('click', function() {
+                    const tabBtn = document.getElementById('btnTabDocumentos');
+                    if (tabBtn) tabBtn.click();
+                });
+            }
 
             document.getElementById('cntCreditos').textContent    = creditos.length;
             document.getElementById('cntMovimientos').textContent = movimientos.length;
             document.getElementById('cntPagos').textContent       = pagos.length;
             document.getElementById('cntDividendos').textContent  = dividendos.length;
+
+            const badgeDocs = document.getElementById('cntDocumentos');
+            if (badgeDocs) {
+                badgeDocs.textContent = cantDocsPend > 0 ? (cantDocsPend + ' pend.') : documentos.length;
+                badgeDocs.className = cantDocsPend > 0
+                    ? 'badge bg-warning text-dark ms-1'
+                    : 'badge bg-secondary-subtle text-dark ms-1';
+            }
 
             const contCred = document.getElementById('contenedorCreditos');
             if (creditos.length === 0) {
@@ -723,6 +760,74 @@
                         '<td class="text-end pe-3 fw-bold text-success">+' + fmtUsd(dv.monto_usd) + '</td>' +
                     '</tr>';
                 }).join('');
+            }
+
+            // Renderizar pestaña de Documentos (Pendientes por firmar y Firmados)
+            const contDocs = document.getElementById('contenedorDocumentos');
+            if (contDocs) {
+                if (documentos.length === 0) {
+                    contDocs.innerHTML =
+                        '<div class="card border-0 shadow-sm rounded-4 p-5 text-center text-muted">' +
+                        '<i class="bi bi-file-earmark-check text-secondary fs-1 d-block mb-2"></i>No tienes recibos ni planillas electrónicas registradas actualmente.' +
+                        '</div>';
+                } else {
+                    const pendientes = documentos.filter(function(d) { return !d.es_firmado; });
+                    const firmados   = documentos.filter(function(d) { return d.es_firmado; });
+                    let htmlDocs = '';
+
+                    if (pendientes.length > 0) {
+                        htmlDocs += '<h6 class="fw-bold text-primary small text-uppercase mb-2"><i class="bi bi-hourglass-split me-1"></i>Pendientes por Firmar (' + pendientes.length + ')</h6>';
+                        htmlDocs += '<div class="row g-3 mb-4">';
+                        pendientes.forEach(function(d) {
+                            htmlDocs +=
+                                '<div class="col-md-6">' +
+                                    '<div class="card border-0 shadow-sm rounded-4 h-100 border-start border-4 border-warning">' +
+                                        '<div class="card-body p-3 d-flex flex-column justify-content-between gap-2">' +
+                                            '<div>' +
+                                                '<div class="d-flex justify-content-between align-items-start gap-2 mb-1">' +
+                                                    '<span class="badge bg-warning text-dark">Pendiente de Firma</span>' +
+                                                    '<small class="text-muted">' + esc(d.fecha_envio) + '</small>' +
+                                                '</div>' +
+                                                '<div class="fw-bold text-dark small">' + esc(d.titulo) + '</div>' +
+                                                '<div class="text-muted" style="font-size:0.76rem;">' + esc(d.tipo) + '</div>' +
+                                            '</div>' +
+                                            '<div class="mt-2 no-print">' +
+                                                '<a href="' + esc(d.url_portal) + '" target="_blank" rel="noopener" class="btn btn-sm btn-primary w-100 fw-bold rounded-pill">' +
+                                                    '<i class="bi bi-vector-pen me-1"></i>Firmar Documento (OTP)' +
+                                                '</a>' +
+                                            '</div>' +
+                                        '</div>' +
+                                    '</div>' +
+                                '</div>';
+                        });
+                        htmlDocs += '</div>';
+                    }
+
+                    htmlDocs += '<div class="card border-0 shadow-sm rounded-4 overflow-hidden">';
+                    htmlDocs += '<div class="card-header bg-white py-3 fw-bold small"><i class="bi bi-patch-check-fill text-success me-1"></i>Documentos Firmados (' + firmados.length + ')</div>';
+                    htmlDocs += '<div class="table-responsive"><table class="table table-hover align-middle mb-0 small">';
+                    htmlDocs += '<thead class="table-light"><tr><th class="ps-3">Documento</th><th>Tipo</th><th>Fecha de Firma</th><th class="text-end pe-3 no-print">Acción</th></tr></thead><tbody>';
+
+                    if (firmados.length === 0) {
+                        htmlDocs += '<tr><td colspan="4" class="text-center py-4 text-muted">Aún no has completado firmas electrónicas.</td></tr>';
+                    } else {
+                        firmados.forEach(function(d) {
+                            htmlDocs +=
+                                '<tr>' +
+                                    '<td class="ps-3 fw-semibold text-dark">' + esc(d.titulo) + '</td>' +
+                                    '<td><span class="badge bg-light text-dark border">' + esc(d.tipo) + '</span></td>' +
+                                    '<td class="text-muted">' + esc(d.fecha_firma || d.fecha_envio) + '</td>' +
+                                    '<td class="text-end pe-3 no-print">' +
+                                        '<a href="' + esc(d.url_portal) + '" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success fw-bold rounded-pill px-3">' +
+                                            '<i class="bi bi-file-earmark-pdf me-1"></i>Ver / Descargar' +
+                                        '</a>' +
+                                    '</td>' +
+                                '</tr>';
+                        });
+                    }
+                    htmlDocs += '</tbody></table></div></div>';
+                    contDocs.innerHTML = htmlDocs;
+                }
             }
 
             vistaLogin.classList.add('d-none');
