@@ -13,9 +13,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Tailwind CSS con la paleta oficial CAES -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
+  <!-- Tailwind CSS con la paleta oficial CAES (excluido de Cloudflare Rocket Loader) -->
+  <script data-cfasync="false" src="https://cdn.tailwindcss.com"></script>
+  <script data-cfasync="false">
+    window.tailwind = window.tailwind || {};
     tailwind.config = {
       theme: {
         extend: {
@@ -55,10 +56,16 @@
     }
 
     body {
+      margin: 0;
       font-family: 'Manrope', 'Segoe UI', system-ui, sans-serif;
       background-color: var(--crema);
       color: var(--tinta);
       overflow-x: hidden;
+    }
+
+    /* Regla crítica inmediata para evitar vistas superpuestas mientras carga Tailwind */
+    .hidden {
+      display: none;
     }
 
     /* Textura sutil de grano unificada con la web principal */
@@ -188,7 +195,7 @@
               src="https://caes.cromstudio.com.ve/img/logo-comprimido.png"
               alt="Logo oficial de Caja Rural Skuke (CAES)"
               class="h-14 w-auto rounded-xl shadow-sm"
-              onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+              data-logo-fallback
             >
             <!-- Emblema SVG personalizado (brote agrícola dentro de escudo) -->
             <span class="hidden inline-flex items-center gap-3">
@@ -312,7 +319,7 @@
               src="https://caes.cromstudio.com.ve/img/logo-comprimido.png"
               alt="Logo CAES"
               class="h-9 w-auto rounded-lg"
-              onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+              data-logo-fallback
             >
             <span class="hidden w-9 h-9 rounded-xl bg-lima text-bosque flex items-center justify-center shrink-0">
               <svg class="w-5 h-5" viewBox="0 0 36 36" fill="none" aria-hidden="true">
@@ -333,7 +340,7 @@
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
             <span class="hidden sm:inline">Actualizar</span>
           </button>
-          <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-crema hover:bg-white text-bosque text-xs font-extrabold transition cursor-pointer" title="Imprimir o guardar PDF">
+          <button type="button" id="btnImprimir" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-crema hover:bg-white text-bosque text-xs font-extrabold transition cursor-pointer" title="Imprimir o guardar PDF">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
             <span class="hidden md:inline">Imprimir / PDF</span>
           </button>
@@ -653,6 +660,30 @@
     var af2 = document.getElementById('anioFooterDash');
     if (af1) af1.textContent = anioActual;
     if (af2) af2.textContent = anioActual;
+
+    // Respaldo de logotipos e impresión gestionados desde JS (inmune a Rocket Loader)
+    function activarFallbackLogo(img) {
+      img.classList.add('hidden');
+      if (img.nextElementSibling) {
+        img.nextElementSibling.classList.remove('hidden');
+      }
+    }
+
+    document.querySelectorAll('img[data-logo-fallback]').forEach(function(img) {
+      img.addEventListener('error', function() {
+        activarFallbackLogo(img);
+      });
+      if (img.complete && img.naturalWidth === 0) {
+        activarFallbackLogo(img);
+      }
+    });
+
+    var btnImprimir = document.getElementById('btnImprimir');
+    if (btnImprimir) {
+      btnImprimir.addEventListener('click', function() {
+        window.print();
+      });
+    }
 
     // Escape seguro contra XSS
     function esc(str) {
