@@ -255,6 +255,10 @@
       outline-offset: 2px;
     }
   </style>
+  <!-- Instalación en el móvil -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/img/icon-192.png">
+  <meta name="apple-mobile-web-app-title" content="CAES">
 </head>
 <body class="antialiased selection:bg-lima selection:text-tinta">
 
@@ -2368,6 +2372,52 @@
           }
         }
       });
+    })();
+  </script>
+  <!-- Aviso para instalar CAES como icono -->
+  <div id="instalar-app" role="region" aria-label="Instalar CAES" style="display:none;position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9999;max-width:420px;margin:0 auto;padding:14px 16px;background:#0f2a1a;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35);">
+    <p style="margin:0;font-weight:700;">Instala CAES en tu teléfono</p>
+    <p id="instalar-texto" style="margin:4px 0 12px;font-size:14px;">Accede más rápido desde un icono en tu pantalla de inicio.</p>
+    <button type="button" id="instalar-si" style="background:#fff;color:#0f2a1a;font-weight:700;border:0;border-radius:8px;padding:10px 18px;">Instalar</button>
+    <button type="button" id="instalar-no" style="background:transparent;color:#fff;border:0;padding:10px 14px;">Ahora no</button>
+  </div>
+  <script>
+    (function () {
+      var caja = document.getElementById('instalar-app');
+      var si = document.getElementById('instalar-si');
+      var evento = null;
+      var instalada = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      var descartado = false;
+      try { descartado = Date.now() - Number(localStorage.getItem('caes-instalar-no') || 0) < 7 * 864e5; } catch (e) {}
+      if (instalada || descartado) return;
+
+      // Android (Chrome, Edge, Samsung Internet)
+      window.addEventListener('beforeinstallprompt', function (e) {
+        if (!/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) return;
+        e.preventDefault();
+        evento = e;
+        caja.style.display = 'block';
+      });
+
+      // iPhone / iPad: no permiten botón de instalar, solo instrucciones
+      var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (ios && !/FBAN|FBAV|Instagram/i.test(navigator.userAgent)) {
+        document.getElementById('instalar-texto').textContent = 'Toca el botón Compartir del navegador y elige “Agregar a inicio”.';
+        si.style.display = 'none';
+        caja.style.display = 'block';
+      }
+
+      si.addEventListener('click', function () {
+        if (!evento) return;
+        evento.prompt();
+        evento = null;
+        caja.style.display = 'none';
+      });
+      document.getElementById('instalar-no').addEventListener('click', function () {
+        caja.style.display = 'none';
+        try { localStorage.setItem('caes-instalar-no', String(Date.now())); } catch (e) {}
+      });
+      window.addEventListener('appinstalled', function () { caja.style.display = 'none'; });
     })();
   </script>
 </body>
